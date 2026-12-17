@@ -1,11 +1,22 @@
 cff-version: 1.2.0
-message: "Gunakan metadata ini untuk menyitir kode penelitian."
+message: If you use this software, please cite the archived release.
 type: software
-title: "Memprioritaskan galat deteksi citra AI dengan kuota tinjauan tetap"
+title: Prioritizing AI Image Detection Errors While Retaining Flagged Authentic Images for Review
 authors:
-  - family-names: Santoso
-    given-names: Faisal Ihsan
-  - family-names: Wicaksono
-    given-names: Gilang Wasis
+- family-names: Santoso
+  given-names: Faisal Ihsan
+- family-names: Wicaksono
+  given-names: Gilang Wasis
 license: MIT
-repository-code: "https://github.com/langss1/anking-Consistent-Errors-in-AI-Generated-Image-Detection-Across-Eight-Copies-per-Source"
+repository-code: https://github.com/langss1/anking-Consistent-Errors-in-AI-Generated-Image-Detection-Across-Eight-Copies-per-Source
+version: 1.0.0
+abstract: This software ranks AI image detector decisions for review under a fixed budget. It compares dissent counts
+  and score fusion across eight copies per source and evaluates retention of flagged authentic images on AncesTree,
+  ReWIND, and CIFAKE. The package includes Python code, derived scores, paired bootstrap estimates, and offline
+  checks for four result tables.
+keywords:
+- image forensics
+- AI-generated images
+- error ranking
+- human review
+- score fusion
