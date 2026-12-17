@@ -1,27 +1,27 @@
-# Memprioritaskan galat deteksi citra AI dengan kuota tinjauan tetap
+# Prioritizing AI Image Detection Errors While Retaining Flagged Authentic Images for Review
 
-**Faisal Ihsan Santoso dan Gilang Wasis Wicaksono**
+**Faisal Ihsan Santoso and Gilang Wasis Wicaksono**
 
-Enam detektor menilai delapan salinan setiap citra. Bagaimana memilih putusan untuk diperiksa jika kapasitas terbatas dan foto asli yang keliru ditandai sebagai sintetis perlu diprioritaskan? Metode PA mempertahankan setiap putusan sintetis yang dipilih acuan D, kemudian mengurutkan ulang putusan negatif untuk mengisi sisa kuota.
+Six detectors assess eight copies of each image. With a fixed review budget, which decisions should a reviewer inspect first? The proposed rule (PA) keeps every synthetic verdict selected by the dissent-count baseline (D). It then ranks the remaining negative verdicts by their estimated likelihood of being synthetic.
 
-## Hasil CIFAKE
+## CIFAKE results
 
-Pada 19.584 citra uji, setiap metode mendapat 11.748 tempat tinjauan. Satu citra dapat menghasilkan beberapa putusan yang salah.
+Each method received 11,748 review slots for 19,584 test images. Several detectors can make errors on the same image, so the last column counts distinct images with at least one error found.
 
-| Aturan | Salah tuduh yang ditemukan | Citra sintetis yang luput dan ditemukan saat tinjauan | Total galat | Citra unik dengan temuan |
+| Review rule | Authentic images flagged as synthetic | Synthetic images classified as authentic | Total errors found | Distinct images |
 |---|---:|---:|---:|---:|
-| D · Jumlah detektor yang berbeda pendapat | 3.135 | 4.886 | 8.021 | 6.008 |
-| PA · Perlindungan dan pemeringkatan terarah | 3.135 | 5.180 | 8.315 | 5.514 |
-| PR · Perlindungan tanpa batas arah | 3.154 | 5.161 | 8.315 | 5.502 |
-| R · Fusi tanpa pembatasan | 1.658 | 9.158 | 10.816 | 6.552 |
+| D · Dissent count | 3,135 | 4,886 | 8,021 | 6,008 |
+| PA · Directional retention | 3,135 | 5,180 | 8,315 | 5,514 |
+| PR · Retention with unrestricted reranking | 3,154 | 5,161 | 8,315 | 5,502 |
+| R · Unrestricted score fusion | 1,658 | 9,158 | 10,816 | 6,552 |
 
-PA menemukan 294 galat tambahan dibanding D, setara dengan 1,50 per 100 sumber (interval bootstrap 95% 1,26–1,73). Cakupan menyusut 494 citra unik. Jaminan berlaku untuk putusan yang sudah dipilih D. Penelitian ini mengukur isi antrean sebelum koreksi oleh manusia.
+PA found **294 additional errors** compared with D, or 1.50 per 100 source images (95% bootstrap interval 1.26–1.73). It reached 494 fewer distinct images. The retention guarantee applies only to synthetic verdicts already selected by D. These counts describe the review queue before human correction.
 
-[Lihat tabel lengkap](output/validasi_R6/hasil/F_test.csv) · [Hasil per detektor](output/validasi_R6/hasil/F_members.csv) · [Hasil per panel](output/validasi_R6/hasil/panel2.csv)
+[Full results](output/validasi_R6/hasil/F_test.csv) · [By detector](output/validasi_R6/hasil/F_members.csv) · [By panel](output/validasi_R6/hasil/panel2.csv)
 
-## Verifikasi luring
+## Reproduce the results offline
 
-Gunakan Python 3.11 dalam lingkungan virtual. Jalankan dari akar repositori.
+Use a Python 3.11 virtual environment. Run these commands from the repository root.
 
 ```sh
 python -m pip install -r requirements.txt
@@ -29,27 +29,31 @@ python verifikasi.py
 python verifikasi.py --ulang
 ```
 
-Perintah pertama memasang dependensi. Kedua perintah berikutnya berjalan tanpa jaringan. Pemeriksa mencocokkan sidik SHA-256 berkas numerik dan menjalankan audit pada salinan sementara. Opsi `--ulang` juga menghitung ulang tabel utama dan membandingkannya dengan hasil acuan. Skrip eksperimen yang dijalankan langsung dapat menimpa keluarannya. Gunakan salinan terpisah untuk eksperimen baru.
+After installation, both checks run offline. The first verifies the SHA-256 checksums of the numerical files and runs the audits in a temporary directory. The `--ulang` option also regenerates the main tables and compares them with the archived results. Use a separate working copy when running individual experiment scripts directly, as they can overwrite outputs.
 
-## Alur analisis
+The extended check runs `tinjau.py` and [kedua.py](output/validasi_R6/kedua.py) to reconstruct the review panels. The `fokus` function implements PA. [bukti_f.py](output/validasi_R6/bukti_f.py) fits the fusion model to stored calibration logits and reranks decisions in 2,000 paired bootstrap samples drawn by source. [audit.py](output/validasi_R6/audit.py) checks the review budget and retention of individual decisions.
 
-| Lokasi | Fungsi |
+## Study design
+
+| Stage | Purpose |
 |---|---|
-| [Studi awal](output/paper_2/) dan [panel skor](output/lanjutan/README.md) | Membentuk panel AncesTree dan ReWIND. Setiap sumber tetap berada dalam kelompok yang sama. |
-| [R3](output/validasi_R3/) dan [R4](output/validasi_R4/) | Membandingkan suara, skor kontinu, ikatan peringkat, dan cakupan per foto. |
-| [R5](output/validasi_R5/) | Menguji kuota, arah galat, dan perlindungan atas pilihan acuan. |
-| [R6](output/validasi_R6/) | Memilih aturan pada panel lama dan menguji aturan terkunci di CIFAKE. |
+| [Initial study](output/paper_2/) and [score panels](output/lanjutan/README.md) | Build AncesTree and ReWIND panels while keeping derivatives of each source together. |
+| [R3](output/validasi_R3/) and [R4](output/validasi_R4/) | Compare votes, continuous scores, tie handling, and coverage per image. |
+| [R5](output/validasi_R5/) | Vary review budgets and assess both error directions under retention constraints. |
+| [R6](output/validasi_R6/) | Select a rule on earlier panels and test the locked rule on CIFAKE. |
 
-Dalam [kedua.py](output/validasi_R6/kedua.py), fungsi `fokus` membentuk pilihan PA. [bukti_f.py](output/validasi_R6/bukti_f.py) melatih penggabung dari logit kalibrasi dan mengulang pemeringkatan pada 2.000 sampel bootstrap berpasangan per sumber. [audit.py](output/validasi_R6/audit.py) memeriksa kuota dan retensi per putusan. Opsi `--ulang` juga menjalankan `tinjau.py` dan `kedua.py`.
+Across 30 ReWIND panels, score fusion increased error recall by 6.68 percentage points over D (95% interval −0.61 to 14.20). The panels share 162 sources. The interval includes zero, so the advantage on new collections remains uncertain.
 
-Pada 30 panel ReWIND, selisih daya tangkap fusi dibanding D sebesar 6,68 poin persentase memiliki interval 95% dari −0,61 sampai 14,20. Ketiga puluh panel berbagi 162 sumber. Hasil tersebut belum memastikan keunggulan fusi pada koleksi baru.
+## Optional training from pixels
 
-## Pelatihan dari piksel
+Offline verification uses saved logits. To retrain the six detectors, use a separate environment with compatible NumPy and OpenCV versions. The original setup used OpenCV 4.12.0.88, whose declared dependencies may conflict with NumPy 1.26.4. Offline verification requires no OpenCV installation.
 
-Verifikasi menggunakan logit tersimpan. Untuk melatih ulang enam detektor, gunakan salinan kerja dan siapkan OpenCV yang kompatibel dengan NumPy secara terpisah. Lingkungan pengukuran memakai OpenCV 4.12.0.88. Konflik dependensi dengan NumPy 1.26.4 dapat terjadi. OpenCV tidak diperlukan untuk verifikasi luring.
+From `output/validasi_R6`, run `python ambil.py` to download CIFAKE if needed. Check the files against the [size and SHA-256 manifest](output/validasi_R6/manifest.csv). Then run `python bank.py`, `python bukti_f.py`, and `python audit.py` in order. The detector bank uses 40,000 training images and the fusion model uses 20,000 separate calibration images.
 
-Dari `output/validasi_R6`, jalankan `python ambil.py` hanya jika ingin mengunduh CIFAKE. Periksa ukuran dan SHA-256 terhadap [manifest](output/validasi_R6/manifest.csv). Jalankan `python bank.py`, `python bukti_f.py`, lalu `python audit.py`. Pelatihan menggunakan 40.000 citra dan kalibrasi menggunakan 20.000 citra lain. Kode panel lama menggunakan skor [QuAD](https://arxiv.org/abs/2604.15027). Identitas berkas sumber tercatat dalam [sumber.csv](output/lanjutan/bukti/sumber.csv).
+Earlier panels use [QuAD](https://arxiv.org/abs/2604.15027) scores. See the [source checksums](output/lanjutan/bukti/sumber.csv) and [panel instructions](output/lanjutan/README.md).
 
-## Lisensi
+## License
 
-Kode dan dokumentasi asli tersedia di bawah [lisensi MIT](LICENSE). Dataset, model, dan perangkat lunak pihak ketiga tetap mengikuti ketentuan pemiliknya. Repositori ini tidak menyertakan data mentah atau model terserialisasi.
+Copyright (c) 2026 Faisal Ihsan Santoso and Gilang Wasis Wicaksono
+
+The [MIT License](LICENSE) covers the original code and documentation. Third-party datasets, models, and software retain their own terms. This repository excludes raw datasets and serialized models.
