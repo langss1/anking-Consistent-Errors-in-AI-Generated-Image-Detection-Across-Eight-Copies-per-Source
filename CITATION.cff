@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "Gunakan metadata ini untuk menyitir kode penelitian."
+type: software
+title: "Memprioritaskan galat deteksi citra AI dengan kuota tinjauan tetap"
+authors:
+  - family-names: Santoso
+    given-names: Faisal Ihsan
+  - family-names: Wicaksono
+    given-names: Gilang Wasis
+license: MIT
+repository-code: "https://github.com/langss1/anking-Consistent-Errors-in-AI-Generated-Image-Detection-Across-Eight-Copies-per-Source"
